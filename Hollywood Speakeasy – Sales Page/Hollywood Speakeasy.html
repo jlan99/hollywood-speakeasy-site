@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Hollywood Speakeasy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,400;0,700;1,400;1,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --background: hsl(0 0% 0%);
+    --foreground: hsl(38 30% 90%);
+    --primary: hsl(42 50% 54%);
+    --primary-foreground: hsl(0 0% 0%);
+    --muted-foreground: hsl(35 12% 37%);
+    --gold: hsl(42 50% 54%);
+    --gold-dim: hsl(42 35% 37%);
+    --gold-glow: hsl(44 55% 60%);
+    --dark-green: hsl(108 50% 8%);
+    --sepia: hsl(50 30% 8%);
+    --midnight: hsl(226 30% 7%);
+    --copper: hsl(25 50% 7%);
+    --olive: hsl(60 40% 5%);
+    --navy: hsl(228 25% 6%);
+    --amber-dark: hsl(40 30% 7%);
+    --text-primary: hsl(38 30% 90%);
+    --text-secondary: hsl(35 15% 58%);
+    --text-muted: hsl(35 12% 37%);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;border-color:hsl(42 30% 20%);}
+  html,body{background:var(--background);color:var(--foreground);font-family:'Inter',-apple-system,sans-serif;-webkit-font-smoothing:antialiased;line-height:1.7;overflow-x:hidden;}
+  h1,h2,h3,h4,h5{font-family:'Bodoni Moda',Georgia,serif;font-weight:700;line-height:1.2;}
+  .font-display{font-family:'Bodoni Moda',Georgia,serif;}
+  .font-body{font-family:'Inter',-apple-system,sans-serif;}
+  a{color:inherit;text-decoration:none;}
+  button{font-family:inherit;}
+  ul{list-style:none;}
+  @keyframes ticker-scroll{0%{transform:translateX(0);}100%{transform:translateX(-50%);}}
+  @keyframes fadeInUp{from{opacity:0;transform:translateY(30px);}to{opacity:1;transform:translateY(0);}}
+  .fade-in-on-scroll{opacity:0;transform:translateY(30px);transition:opacity .7s ease, transform .7s ease;}
+  .fade-in-on-scroll.visible{opacity:1;transform:translateY(0);}
+  .outcome-item{opacity:0;transform:translateX(-30px);transition:opacity .5s ease, transform .5s ease;}
+  .outcome-item.visible{opacity:1;transform:translateX(0);}
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<script type="text/babel" data-presets="react">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+const { useState, useEffect, useRef } = React;
+
+// Hook for scroll-triggered fade-in
+function useScrollFadeIn() {
+  const ref = useRef(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            e.target.classList.add('visible');
+            observer.unobserve(e.target);
+          }
+        });
+      },
+      { threshold: 0.15, rootMargin: '0px 0px -50px 0px' }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+  return ref;
+}
+
+// HERO
+function Hero() {
+  const [countdown, setCountdown] = useState({ days: '00', hours: '00', mins: '00', secs: '00' });
+  useEffect(() => {
+    const target = new Date('2026-05-26T23:59:00-07:00').getTime();
+    const update = () => {
+      const diff = Math.max(0, target - Date.now());
+      setCountdown({
+        days: String(Math.floor(diff / 86400000)).padStart(2, '0'),
+        hours: String(Math.floor(diff % 86400000 / 3600000)).padStart(2, '0'),
+        mins: String(Math.floor(diff % 3600000 / 60000)).padStart(2, '0'),
+        secs: String(Math.floor(diff % 60000 / 1000)).padStart(2, '0')
+      });
+    };
+    update();
+    const id = setInterval(update, 1000);
+    return () => clearInterval(id);
+  }, []);
+
+  const heroBg = {
+    backgroundColor: '#000',
+    backgroundImage: `url("assets/bg-hero.png")`,
+    backgroundSize: '520px 520px',
+    backgroundRepeat: 'repeat'
+  };
+
+  return (
+    <section style={{ position: 'relative', minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', background: 'var(--background)', overflow: 'hidden' }}>
+      <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', opacity: 0.35, ...heroBg }} />
+      <div style={{ position: 'relative', zIndex: 10, padding: '0 24px' }}>
+        <div style={{ margin: '0 auto 40px', width: 320, maxWidth: '80%', paddingTop: 50 }}>
+          <img src="assets/hollywood-speakeasy-logo.png" alt="Hollywood Speakeasy" style={{ width: '100%', height: 'auto' }} />
+        </div>
+        <h1 className="font-display" style={{ fontStyle: 'italic', color: 'var(--foreground)', maxWidth: 700, margin: '0 auto 20px', fontSize: 'clamp(2.2rem, 5vw, 4rem)' }}>
+          Where serious writers stop circling the industry—and start getting pulled into it.
+        </h1>
+        <p className="font-display" style={{ color: 'var(--primary)', fontSize: '1.125rem', letterSpacing: '.1em', marginBottom: 48, fontWeight: "600" }}>
+          Private Membership · Application Required
+        </p>
+        <div style={{ display: 'flex', justifyContent: 'center', gap: 20, marginBottom: 48, flexWrap: 'wrap' }}>
+          {[
+          { value: countdown.days, label: 'Days' },
+          { value: countdown.hours, label: 'Hours' },
+          { value: countdown.mins, label: 'Minutes' },
+          { value: countdown.secs, label: 'Seconds' }].
+          map((u) =>
+          <div key={u.label} style={{ textAlign: 'center' }}>
+              <span className="font-display" style={{ fontSize: '2.8rem', fontWeight: 700, color: 'var(--primary)', lineHeight: 1, display: 'block', minWidth: 70, padding: '12px 8px', border: '1px solid hsl(42 50% 54% / .25)', background: 'hsl(42 50% 54% / .04)' }}>
+                {u.value}
+              </span>
+              <span style={{ fontSize: '.65rem', textTransform: 'uppercase', letterSpacing: '.2em', color: 'var(--muted-foreground)', marginTop: 8, display: 'block' }}>{u.label}</span>
+            </div>
+          )}
+        </div>
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16, paddingBottom: 50 }}>
+          <a href="#offer" style={{
+            display: 'inline-block',
+            padding: '18px 52px',
+            fontSize: '.95rem',
+            fontWeight: 700,
+            textTransform: 'uppercase',
+            letterSpacing: '.12em',
+            color: '#fff',
+            border: '1px solid rgba(253, 135, 0, 0.55)',
+            position: 'relative',
+            transition: 'all .4s',
+            background: 'linear-gradient(135deg, #fd8700, #b35d00)',
+            textShadow: '0 1px 3px rgba(0,0,0,0.6), 0 0 8px rgba(0,0,0,0.3)',
+            boxShadow: 'inset 0 1px 2px rgba(255,210,150,0.45), inset 0 -1px 2px rgba(90,40,0,0.4), 0 2px 12px rgba(253,135,0,0.25)'
+          }}>
+            ACTIVATE YOUR MEMBERSHIP
+          </a>
+        </div>
+      </div>
+    </section>);
+
+}
+
+// TICKER
+function Ticker() {
+  const items = [
+  { text: '100 Charter Spots Available', star: true },
+  { text: 'Application-Based Entry', star: false },
+  { text: 'Weekly Industry Access', star: true },
+  { text: 'Private LA Events', star: false },
+  { text: 'AI-Powered Writing Tools', star: true },
+  { text: 'Winery Writer Workshops', star: false },
+  { text: 'International Retreats', star: true },
+  { text: 'By Screenwriters, For Screenwriters', star: false }];
+
+  return (
+    <section style={{ background: 'var(--background)', borderTop: '1px solid var(--gold-dim)', borderBottom: '1px solid var(--gold-dim)', padding: '18px 0', overflow: 'hidden' }}>
+      <div style={{ display: 'flex', gap: 60, whiteSpace: 'nowrap', width: 'max-content', animation: 'ticker-scroll 40s linear infinite' }}>
+        {[...items, ...items].map((item, i) =>
+        <span key={i} className="font-display" style={{ fontSize: '.85rem', letterSpacing: '.1em', textTransform: 'uppercase', color: 'var(--muted-foreground)', flexShrink: 0 }}>
+            {item.star && <span style={{ color: 'var(--primary)' }}>★ </span>}
+            {item.text}
+          </span>
+        )}
+      </div>
+    </section>);
+
+}
+
+// OPENING — word-by-word reveal on scroll
+function Opening() {
+  const ref = useRef(null);
+  const stanzas = [
+  { lines: [
+    'Talent is common.',
+    'Access is rare.',
+    'Trust is everything.']
+  },
+  { lines: [
+    'There are rooms in this industry behind unmarked doors\u2014',
+    'where deals are discussed honestly,',
+    'notes are dissected without posturing,',
+    'and writers and producers speak candidly about what actually moves a project forward\u2014or kills it.']
+  },
+  { lines: [
+    'Those rooms aren\u2019t built on information.',
+    'They\u2019re built on trust.']
+  },
+  { lines: [
+    'This is one of those rooms.']
+  },
+  { bold: true, lines: [
+    'Inside, you\u2019re not networking\u2014you\u2019re participating in ongoing conversations with people actively making and selling projects.']
+  }];
+
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const words = el.querySelectorAll('.word');
+    const animate = () => {
+      const r = el.getBoundingClientRect();
+      const viewH = window.innerHeight;
+      const progress = Math.min(1, Math.max(0, (viewH - r.top) / (viewH + r.height)));
+      const visibleCount = Math.floor(progress * words.length * 1.2);
+      words.forEach((w, i) => {w.style.opacity = i < visibleCount ? '1' : '0.15';});
+    };
+    window.addEventListener('scroll', animate, { passive: true });
+    animate();
+    return () => window.removeEventListener('scroll', animate);
+  }, []);
+
+  return (
+    <section style={{ position: 'relative', padding: '140px 0', overflow: 'hidden', background: 'var(--dark-green)' }}>
+      <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 100, zIndex: 1, pointerEvents: 'none', background: 'linear-gradient(to bottom, var(--background), transparent)' }} />
+      <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', opacity: 0.03, backgroundImage: `url("data:image/svg+xml,%3Csvg width='120' height='120' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M60 10 Q65 30 80 40 Q65 45 60 60 Q55 45 40 40 Q55 30 60 10Z' fill='none' stroke='%23567a4a' stroke-width='0.4'/%3E%3Cpath d='M60 60 C55 70 45 80 60 110 C75 80 65 70 60 60Z' fill='none' stroke='%23567a4a' stroke-width='0.3'/%3E%3C/svg%3E")`, backgroundSize: '120px 120px' }} />
+      <div style={{ position: 'relative', zIndex: 2, maxWidth: 800, margin: '0 auto', padding: '0 24px' }}>
+        <div ref={ref} className="font-display" style={{ textAlign: 'center', lineHeight: 1.8, fontSize: 'clamp(1.6rem, 3vw, 2.4rem)' }}>
+          {(() => {
+            let wi = 0;
+            return stanzas.map((s, si) =>
+            <p key={si} style={{ margin: '0 0 1.6em', fontWeight: s.bold ? 700 : 400, color: s.bold ? 'var(--primary)' : 'inherit' }}>
+                {s.lines.map((line, li) => {
+                const words = line.split(/\s+/);
+                return (
+                  <React.Fragment key={li}>
+                      {words.map((w, wIdx) => {
+                      const idx = wi++;
+                      return (
+                        <React.Fragment key={idx}>
+                            <span className="word" style={{ transition: 'opacity .5s', opacity: 0.15 }}>{w}</span>
+                            {wIdx < words.length - 1 ? ' ' : null}
+                          </React.Fragment>);
+
+                    })}
+                      {li < s.lines.length - 1 ? <br /> : null}
+                    </React.Fragment>);
+
+              })}
+              </p>
+            );
+          })()}
+        </div>
+      </div>
+    </section>);
+
+}
+
+// WHO / WHY
+function WhoWhy() {
+  const whoItems = [
+  'You\u2019ve finished multiple scripts\u2014maybe even sold or optioned some.',
+  'You\u2019re consistently writing, submitting, pitching, or trying to get read.',
+  'You\u2019re close enough to see the gap\u2014but not yet inside the rooms where things actually move.'];
+
+  const listRef = useScrollFadeIn();
+  const quoteRef = useScrollFadeIn();
+  const whyRef = useScrollFadeIn();
+
+  return (
+    <section style={{ position: 'relative', padding: '120px 0', overflow: 'hidden', background: 'var(--sepia)' }}>
+      <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 100, zIndex: 1, pointerEvents: 'none', background: 'linear-gradient(to bottom, var(--dark-green), transparent)' }} />
+      <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', opacity: 0.04, backgroundImage: `url("data:image/svg+xml,%3Csvg width='200' height='20' xmlns='http://www.w3.org/2000/svg'%3E%3Cline x1='0' y1='10' x2='200' y2='10' stroke='%23C9A84C' stroke-width='0.3'/%3E%3Ccircle cx='100' cy='10' r='3' fill='none' stroke='%23C9A84C' stroke-width='0.3'/%3E%3C/svg%3E")`, backgroundSize: '200px 20px' }} />
+      <div style={{ position: 'relative', zIndex: 2, maxWidth: 1100, margin: '0 auto', padding: '0 24px' }}>
+        <div style={{ marginBottom: 80 }}>
+          <h2 style={{ color: 'var(--primary)', marginBottom: 32, fontSize: 'clamp(1.8rem, 4vw, 3rem)' }}>Who This Is For</h2>
+          <ul ref={listRef} className="fade-in-on-scroll">
+            {whoItems.map((item, i) =>
+            <li key={i} style={{ padding: '12px 0 12px 32px', position: 'relative', fontSize: '1.05rem', borderBottom: '1px solid hsl(42 50% 54% / .35)' }}>
+                <span style={{ position: 'absolute', left: 0, color: 'var(--primary)', fontSize: '.7rem', top: 16 }}>✦</span>
+                {item}
+              </li>
+            )}
+          </ul>
+        </div>
+        <div ref={quoteRef} className="fade-in-on-scroll font-display" style={{ fontStyle: 'italic', color: 'var(--primary)', textAlign: 'center', padding: '48px 20px', borderLeft: '2px solid var(--gold-dim)', borderRight: '2px solid var(--gold-dim)', margin: '48px 0', lineHeight: 1.6, fontSize: 'clamp(1.4rem, 2.5vw, 2rem)' }}>
+          "Hollywood doesn't move through crowds. It moves through circles."
+        </div>
+        <div>
+          <h2 style={{ color: 'var(--primary)', marginBottom: 32, fontSize: 'clamp(1.8rem, 4vw, 3rem)' }}>Why This Exists</h2>
+          <p ref={whyRef} className="fade-in-on-scroll" style={{ fontSize: '1.05rem', color: 'var(--text-secondary)' }}>
+            The traditional path into this industry is isolating. You write alone. You pitch alone. You wait alone.
+            <br /><br />
+            Talent isn't enough. Craft isn't enough. Hustle isn't enough.
+            <br /><br />
+            You can keep submitting cold. Keep networking in public rooms. Keep waiting for a break.
+            <br /><br />
+            Or you can move into smaller circles—where decisions actually get made.
+            <br /><br />
+            What moves a career forward is proximity: To decision-makers. To working professionals. To other writers rising alongside you.
+          </p>
+        </div>
+      </div>
+    </section>);
+
+}
+
+// WHAT CHANGES
+function WhatChanges() {
+  const outcomes = [
+  'Your work becomes visible \u2014 not just finished, but in progress',
+  'You understand how decisions are made \u2014 what gets read, passed on, or bought',
+  'You see how projects move \u2014 and where your own work fits or falls short',
+  'You build relationships through repeated proximity \u2014 not one-off networking'];
+
+  const listRef = useRef(null);
+  const introRef = useScrollFadeIn();
+  const outroRef = useScrollFadeIn();
+  const quoteRef = useScrollFadeIn();
+
+  useEffect(() => {
+    const el = listRef.current;
+    if (!el) return;
+    const items = el.querySelectorAll('.outcome-item');
+    const observer = new IntersectionObserver(
+      (entries) => entries.forEach((e) => {if (e.isIntersecting) e.target.classList.add('visible');}),
+      { threshold: 0.15, rootMargin: '0px 0px -50px 0px' }
+    );
+    items.forEach((it) => observer.observe(it));
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <section style={{ position: 'relative', padding: '120px 0', overflow: 'hidden', background: '#000' }}>
+      <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 100, zIndex: 1, pointerEvents: 'none', background: 'linear-gradient(to bottom, var(--sepia), transparent)' }} />
+      <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', opacity: 0.02, backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='30' cy='30' r='1' fill='%23C9A84C'/%3E%3C/svg%3E")`, backgroundSize: '60px 60px' }} />
+      <div style={{ position: 'relative', zIndex: 2, maxWidth: 1100, margin: '0 auto', padding: '0 24px' }}>
+        <h2 style={{ color: 'var(--primary)', textAlign: 'center', marginBottom: 48, fontSize: 'clamp(1.8rem, 4vw, 3rem)' }}>What Changes for You</h2>
+        <div ref={introRef} className="fade-in-on-scroll" style={{ maxWidth: 760, margin: '0 auto 40px', fontSize: '1.1rem', color: 'var(--text-secondary)', lineHeight: 1.7 }}>
+          <p style={{ marginBottom: '1.2em' }}>After time inside the Lodge, you don't just "know more."</p>
+          <p style={{ marginBottom: '1.2em' }}>You start operating differently—because you're no longer outside the system trying to guess how it works.</p>
+          <p style={{ color: 'var(--primary)', fontWeight: 600 }}>Inside the Lodge:</p>
+        </div>
+        <div ref={listRef} style={{ maxWidth: 760, margin: '0 auto 56px' }}>
+          {outcomes.map((item, i) => {
+            const parts = item.split('\u2014');
+            return (
+              <div key={i} className="outcome-item" style={{ padding: '20px 0', borderBottom: '1px solid hsl(42 30% 70% / .25)', fontSize: '1.1rem' }}>
+                <span className="font-display" style={{ color: 'var(--primary)', fontWeight: 700, marginRight: 16, fontSize: '.85rem' }}>{String(i + 1).padStart(2, '0')}</span>
+                <span style={{ fontWeight: 900 }}>{parts[0].trim()}</span>
+                {parts[1] ? <span style={{ fontWeight: "300" }}> {'\u2014'} {parts[1].trim()}</span> : null}
+              </div>);
+
+          })}
+        </div>
+        <div ref={outroRef} className="fade-in-on-scroll" style={{ maxWidth: 760, margin: '0 auto 56px', fontSize: '1.1rem', color: 'var(--text-secondary)', lineHeight: 1.7 }}>
+          <p style={{ marginBottom: '1.2em' }}>Over time, this compounds. Your work improves. Your conversations sharpen. Your relationships strengthen.</p>
+          <p>Opportunities begin to surface—because your work is seen, your name is known, and you're no longer entering rooms as a stranger.</p>
+        </div>
+        <div ref={quoteRef} className="fade-in-on-scroll font-display" style={{ fontStyle: 'italic', color: 'var(--primary)', textAlign: 'center', padding: '48px 20px', borderLeft: '2px solid var(--gold-dim)', borderRight: '2px solid var(--gold-dim)', lineHeight: 1.6, fontSize: 'clamp(1.4rem, 2.5vw, 2rem)' }}>
+          "You're no longer circling the industry. You're participating in it."
+        </div>
+      </div>
+    </section>);
+
+}
+
+// HOW IT WORKS
+function HowItWorks() {
+  const cards = [
+  { icon: '⚡', title: 'Direct Access', desc: 'Ongoing conversations with people actively working in the industry: writers, producers, managers, executives.' },
+  { icon: '◎', title: 'Structured Visibility', desc: 'Your work doesn\u2019t sit idle. It becomes known inside an intimate, curated circle as your industry visibility increases.' },
+  { icon: '↻', title: 'Weekly Momentum', desc: 'Consistent progress through accountability and shared context. Show up. Write. Connect. Move Forward.' }];
+
+  const r1 = useScrollFadeIn(),r2 = useScrollFadeIn(),r3 = useScrollFadeIn();
+  const refs = [r1, r2, r3];
+  const introRef = useScrollFadeIn();
+  const proximityList = [
+  'Your work becomes visible',
+  'Conversations turn into relationships',
+  'Relationships create access',
+  'Access creates opportunities'];
+
+
+  return (
+    <section style={{ position: 'relative', padding: '120px 0', overflow: 'hidden', background: 'var(--copper)' }}>
+      <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 100, zIndex: 1, pointerEvents: 'none', background: 'linear-gradient(to bottom, #000, transparent)' }} />
+      <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', opacity: 0.04, backgroundImage: `url("data:image/svg+xml,%3Csvg width='100' height='100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M50 0 A50 50 0 0 1 100 50' fill='none' stroke='%23C9A84C' stroke-width='0.4'/%3E%3Cpath d='M50 0 A50 50 0 0 0 0 50' fill='none' stroke='%23C9A84C' stroke-width='0.4'/%3E%3Cpath d='M0 50 A50 50 0 0 0 50 100' fill='none' stroke='%23C9A84C' stroke-width='0.4'/%3E%3Cpath d='M100 50 A50 50 0 0 0 50 100' fill='none' stroke='%23C9A84C' stroke-width='0.4'/%3E%3C/svg%3E")`, backgroundSize: '100px 100px' }} />
+      <div style={{ position: 'relative', zIndex: 2, maxWidth: 1100, margin: '0 auto', padding: '0 24px' }}>
+        <h2 style={{ color: 'var(--primary)', textAlign: 'center', marginBottom: 40, fontSize: 'clamp(1.8rem, 4vw, 3rem)' }}>How Careers Actually Move Inside</h2>
+        <div ref={introRef} className="fade-in-on-scroll" style={{ maxWidth: 760, margin: '0 auto 64px', fontSize: '1.1rem', color: 'var(--text-secondary)', lineHeight: 1.7 }}>
+          <p style={{ marginBottom: '1.4em', fontWeight: 700, color: 'var(--text-primary)' }}>Careers don’t move through information. They move through repeated proximity.</p>
+          <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 1.4em', display: 'grid', gap: 10 }}>
+            {proximityList.map((it, i) =>
+            <li key={i} style={{ display: 'flex', alignItems: 'baseline', gap: 14 }}>
+                <span className="font-display" style={{ color: 'var(--primary)', fontWeight: 700, fontSize: '.85rem', minWidth: 24 }}>{String(i + 1).padStart(2, '0')}</span>
+                <span>{it}</span>
+              </li>
+            )}
+          </ul>
+          <p style={{ marginBottom: '1.4em' }}>Not instantly. Not artificially. But predictably—because you’re in the same rooms, with the same people, over time. It's about being in the right rooms, consistently—until your work and relationships start compounding.</p>
+          <p style={{ color: 'var(--primary)', fontWeight: 600 }}>Hollywood Speakeasy is built on three things:</p>
+        </div>
+        <div className="hiw-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 32 }}>
+          {cards.map((card, i) =>
+          <div key={i} ref={refs[i]} className="fade-in-on-scroll hiw-card" style={{ border: '1px solid hsl(42 50% 54% / .15)', padding: 48, textAlign: 'center', background: 'hsl(0 0% 0% / .25)', transition: 'all .4s' }}>
+              <div style={{ width: 56, height: 56, margin: '0 auto 24px', border: '1px solid var(--gold-dim)', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 24, color: 'var(--primary)' }}>{card.icon}</div>
+              <h3 style={{ color: 'var(--primary)', marginBottom: 16, fontSize: '1.25rem' }}>{card.title}</h3>
+              <p style={{ fontSize: '.95rem', color: 'var(--text-secondary)' }}>{card.desc}</p>
+            </div>
+          )}
+        </div>
+      </div>
+      <style>{`
+        .hiw-card:hover{border-color:hsl(42 50% 54% / .4)!important;box-shadow:0 0 40px rgba(201,168,76,0.06);}
+      `}</style>
+    </section>);
+
+}
+
+// INCLUDED
+function Included() {
+  const products = [
+  {
+    tag: 'Weekly',
+    title: 'Backstage Pass',
+    image: 'assets/backstage-pass.png',
+    body: [
+    { p: 'Most writers only see the finished product.' },
+    { p: 'Inside, you see what happens in between.' },
+    { p: 'You follow real Hollywood productions as they move through:' },
+    { bullets: [
+      'Draft to draft rewrites',
+      'Notes from producers and executives',
+      'Budget constraints and creative trade-offs',
+      'Packaging, financing, and positioning',
+      'What gets a project pushed forward\u2014or quietly killed']
+    },
+    { p: 'This isn\u2019t theory.' },
+    { p: 'It\u2019s exposure to real decision-making\u2014so you can recognize the same patterns in your own work.' },
+    { p: 'Over time, this changes how you write, pitch, and navigate the industry\u2014because you\u2019re no longer guessing what matters.' }]
+
+  },
+  {
+    tag: 'Quarterly',
+    title: 'Private Parties',
+    video: 'https://player.vimeo.com/video/1183564540?title=0&byline=0&portrait=0',
+    body: [
+    { p: 'Once a quarter, the community and industry connect.' },
+    { p: 'You\u2019re invited into a curated, in-person gathering at private locations across Los Angeles\u2014bringing writers and industry professionals into the same space, without the noise of public events.' },
+    { p: 'Each night begins with a closed-door conversation:' },
+    { p: 'A working writer, producer, showrunner, or executive\u2014speaking candidly and answering questions in a smaller, more personal setting.' },
+    { p: 'Not a panel. Not a performance.' },
+    { p: 'A real conversation.' },
+    { p: 'After that, the room opens.' },
+    { p: 'Conversations happen. Relationships form.' },
+    { p: 'This is where proximity turns into familiarity\u2014and familiarity turns into real relationships.' },
+    { disclaimer: 'Attendance is limited.' }]
+
+  },
+  {
+    tag: 'Ongoing',
+    title: 'Allegory: Off The Record',
+    image: 'assets/off-the-record.png',
+    body: [
+    { p: 'Private, candid conversations with writers, producers, showrunners, managers, and executives actively working inside the industry.' },
+    { p: 'No performance. No filtering.' },
+    { p: 'Inside these sessions, you hear:' },
+    { bullets: [
+      'What gets script read\u2014and what gets ignored',
+      'Why projects get passed on (even when they\u2019re \u201cgood\u201d)',
+      'How writers get staffed, signed, or dropped',
+      'What buyers are really looking for right now']
+    },
+    { p: 'You\u2019re not getting polished advice.' },
+    { p: 'You\u2019re hearing how decisions actually get made\u2014by the people making them.' },
+    { p: 'Members can ask direct questions and get clarity rarely available in public.' },
+    { disclaimer: 'Every session is recorded and archived\u2014so over time, you build a library of how the industry really operates, from the inside.' }]
+
+  },
+  {
+    tag: 'Weekly',
+    title: 'The Table',
+    image: 'assets/the-table.png',
+    body: [
+    { p: 'A small, curated group of writers who know your work\u2014and expect progress.' },
+    { p: 'Each week:' },
+    { bullets: [
+      'You share what moved',
+      'You name where you stalled',
+      'You commit to what happens next']
+    },
+    { p: 'This is where most writers separate.' },
+    { p: 'Not from lack of talent\u2014but from lack of consistency.' },
+    { p: 'Inside The Table:' },
+    { bullets: [
+      'Your work stays visible.',
+      'Your progress is tracked.',
+      'Momentum becomes the default.']
+    },
+    { p: 'This is where drift stops.' }]
+
+  },
+  {
+    tag: 'Members Only',
+    title: 'Sidecar AI',
+    image: 'assets/sidecar.png',
+    body: [
+    { p: 'An AI brainstorming tool built to ride alongside your writing process\u2014not replace it.' },
+    { p: 'Sidecar helps you think more clearly, explore more options, and move faster without outsourcing your voice.' },
+    { p: 'You can use it to:' },
+    { bullets: [
+      'Break through blank-page paralysis',
+      'Explore multiple story paths before committing',
+      'Test cause-and-effect, stakes, and reversals',
+      'Clarify structure before pages get precious']
+    },
+    { p: 'Built for ideating, outlining, iterating, and stress-testing story logic.' },
+    { p: 'Not for writing scripts.' },
+    { p: 'Most writers don\u2019t struggle because they lack talent. They struggle because they\u2019re buried in ideas, notes, and half-formed instincts.' },
+    { p: 'Sidecar helps you organize that noise and pressure-test your thinking\u2014so you can spend more time doing the part that matters: writing.' },
+    { p: 'You bring the voice, taste, and perspective. Sidecar removes friction.' },
+    { disclaimer: 'Sidecar is part of the Hollywood Speakeasy\u2014available only to members inside the room.' }]
+
+  },
+  {
+    tag: 'Ongoing',
+    title: 'Hollywood Hangs',
+    image: 'assets/hollywood-hangs.png',
+    body: [
+    { p: 'Most writers don\u2019t burn out because they lack talent.' },
+    { p: 'They burn out because they do it alone.' },
+    { p: 'Hollywood Hang is the informal layer\u2014low-pressure time to be around other writers who are in it with you.' },
+    { p: 'Coffee. Screenings. Conversations.' },
+    { p: 'No agenda. No performance.' },
+    { p: 'Just proximity to people who understand the process.' },
+    { p: 'Because when you\u2019re consistently around the right people\u2014even casually\u2014ideas get unstuck, perspective resets, and momentum becomes easier to sustain.' },
+    { disclaimer: 'Available to members in Los Angeles.' }]
+
+  },
+  {
+    tag: 'Monthly',
+    title: 'Allegory Magazine',
+    image: 'assets/allegory-magazine.png',
+    body: [
+    { p: 'A monthly dispatch from inside the industry.' },
+    { p: 'Candid conversations with working writers, producers, and executives\u2014focused on how careers actually move:' },
+    { bullets: [
+      'How writers get read, staffed, or signed',
+      'What decision-makers respond to',
+      'Where projects gain\u2014or lose\u2014momentum']
+    },
+    { p: 'Over time, this becomes a growing reference\u2014something you return to as your work and career progress.' },
+    { p: 'Not theory.' },
+    { p: 'A written record of how the industry actually operates.' },
+    { disclaimer: 'Included for members (also available separately).' }]
+
+  },
+  {
+    tag: 'Always On',
+    title: 'The Lodge (Private Membership Hub)',
+    image: 'assets/the-lodge.png',
+    body: [
+    { p: 'This is where everything lives.' },
+    { p: 'The Lodge is your private, always-on access point into Hollywood Speakeasy\u2014where conversations continue, insights are archived, and the room stays active between sessions.' },
+    { p: 'Inside, you\u2019ll find:' },
+    { bullets: [
+      'A full library of Off The Record conversations and recordings',
+      'Ongoing discussions with other members inside the community',
+      'The live calendar for all events, sessions, and experiences',
+      'A running feed of member wins\u2014projects optioned, produced, staffed roles, and career movement inside the room']
+    },
+    { p: 'This is where you stay connected to the room\u2014whether you\u2019re joining live, catching up, or engaging in between.' }]
+
+  }];
+
+  const [openIndex, setOpenIndex] = useState(null);
+
+  return (
+    <section style={{ position: 'relative', padding: '120px 0', overflow: 'hidden', background: '#000' }}>
+      <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 100, zIndex: 1, pointerEvents: 'none', background: 'linear-gradient(to bottom, var(--copper), transparent)' }} />
+      <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', opacity: 0.03, backgroundImage: `url("data:image/svg+xml,%3Csvg width='40' height='40' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M20 0L40 20L20 40L0 20Z' fill='none' stroke='%23C9A84C' stroke-width='0.3'/%3E%3C/svg%3E")`, backgroundSize: '40px 40px' }} />
+      <div style={{ position: 'relative', zIndex: 2, maxWidth: 1100, margin: '0 auto', padding: '0 24px' }}>
+        <h2 style={{ color: 'var(--primary)', textAlign: 'center', marginBottom: 64, fontSize: 'clamp(1.8rem, 4vw, 3rem)' }}>What's Included</h2>
+        <div className="included-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 24 }}>
+          {products.map((p, i) => {
+            const isOpen = openIndex === i;
+            return (
+              <div key={i} style={{
+                border: `1px solid ${isOpen ? 'hsl(42 50% 54% / .3)' : 'hsl(42 50% 54% / .12)'}`,
+                background: 'hsl(42 18% 10%)',
+                overflow: 'hidden',
+                transition: 'border-color .4s',
+                display: 'flex',
+                flexDirection: 'column'
+              }}>
+                <div style={{
+                  width: '100%',
+                  aspectRatio: '16 / 9',
+                  position: 'relative',
+                  background: p.image ? `url("${p.image}") center/cover no-repeat` : 'linear-gradient(135deg, rgba(201,168,76,0.15), rgba(0,0,0,0.55))',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  borderBottom: '1px solid hsl(42 50% 54% / .15)',
+                  overflow: 'hidden'
+                }}>
+                  {p.video ?
+                  <iframe
+                    src={p.video}
+                    style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', border: 0 }}
+                    allow="autoplay; fullscreen; picture-in-picture"
+                    allowFullScreen
+                    title={p.title} /> :
+
+                  p.image ? null :
+                  <span className="font-display" style={{ fontStyle: 'italic', color: 'var(--gold-dim)', fontSize: '.85rem', letterSpacing: '.15em', textTransform: 'uppercase' }}>[ FPO image ]</span>
+                  }
+                </div>
+                <div onClick={() => setOpenIndex(isOpen ? null : i)} style={{ cursor: 'pointer' }}>
+                  <span style={{ display: 'inline-block', fontSize: '.65rem', letterSpacing: '.15em', textTransform: 'uppercase', color: 'var(--gold-dim)', padding: '20px 28px 0' }}>{p.tag}</span>
+                  <div style={{ padding: '0 28px 15px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <h3 className="font-display" style={{ color: '#fff', fontSize: '1.5rem' }}>{p.title}</h3>
+                    <span style={{ fontSize: 20, transition: 'transform .3s', transform: isOpen ? 'rotate(45deg)' : 'rotate(0)', color: "rgb(127, 108, 61)", fontWeight: "900" }}>+</span>
+                  </div>
+                </div>
+                <div style={{ overflow: 'hidden', transition: 'max-height .5s, padding .5s', maxHeight: isOpen ? 2000 : 0, padding: isOpen ? '8px 28px 28px' : '0 28px' }}>
+                  {p.body.map((block, bi) => {
+                    if (block.bullets) {
+                      return (
+                        <ul key={bi} style={{ listStyle: 'none', padding: 0, margin: '0 0 1em' }}>
+                          {block.bullets.map((b, bii) =>
+                          <li key={bii} style={{ position: 'relative', paddingLeft: 18, marginBottom: 6, color: '#fff', fontSize: '1.02rem', lineHeight: 1.6 }}>
+                              <span style={{ position: 'absolute', left: 0, color: 'var(--primary)' }}>•</span>
+                              {b}
+                            </li>
+                          )}
+                        </ul>);
+
+                    }
+                    if (block.disclaimer) {
+                      return (
+                        <p key={bi} style={{ fontSize: '.85rem', lineHeight: 1.6, color: 'var(--gold-dim)', fontStyle: 'italic', marginTop: 16, paddingTop: 14, borderTop: '1px solid hsl(42 50% 54% / .15)' }}>
+                          {block.disclaimer}
+                        </p>);
+
+                    }
+                    return (
+                      <p key={bi} style={{ fontSize: '1.02rem', lineHeight: 1.7, color: '#fff', marginBottom: '.9em' }}>{block.p}</p>);
+
+                  })}
+                </div>
+              </div>);
+
+          })}
+        </div>
+      </div>
+      <style>{`@media (max-width: 720px){ .included-grid{grid-template-columns: 1fr !important;} }`}</style>
+    </section>);
+
+}
+
+// EXPERIENCES
+function Experiences() {
+  const experiences = [
+  { title: 'Allegory Conference', video: 'https://player.vimeo.com/video/1185989025?title=0&byline=0&portrait=0', desc: [
+    'Our annual gathering of writers, producers, and industry professionals.',
+    'Members receive priority access and preferred seating\u2014placing you closer to the conversations, people, and opportunities that shape the event.',
+    'This is the largest expression of the Allegory ecosystem\u2014where online proximity becomes real-world connection at scale.']
+  },
+  { title: 'Wine Country Workshops', image: 'assets/wine-country-workshops.png', desc: [
+    'Small, themed workshops hosted at private wineries in Temecula, California.',
+    { intro: 'Each session combines:', bullets: [
+      'focused creative work and exercises',
+      'guided sessions with guest speakers',
+      'and informal time to connect in a relaxed, in-person setting']
+    },
+    'Attendance is limited, and these are offered exclusively to Hollywood Speakeasy members.',
+    'Designed as a shorter, more intimate extension of the Lodge\u2014where ideas are developed, pressure is lower, and conversations continue beyond the structured sessions.']
+  },
+  { title: 'Vagabond Writers\u2019 Retreats', image: 'assets/vagabond-ireland.png', desc: [
+    'Small, immersive retreats in unique locations around the world\u2014designed for writers who want uninterrupted time to work, think, and connect.',
+    'The first takes place in Ireland, inside a historic castle\u2014an environment built for deep creative focus and meaningful conversation.',
+    'Future retreats will move across different countries and settings.',
+    'Members receive first access to these experiences before they\u2019re opened more broadly.',
+    'These retreats are where writing, reflection, and relationships develop over days.']
+  }];
+
+  const r1 = useScrollFadeIn(),r2 = useScrollFadeIn(),r3 = useScrollFadeIn();
+  const refs = [r1, r2, r3];
+
+  return (
+    <section style={{ position: 'relative', padding: '120px 0', overflow: 'hidden', background: 'var(--olive)' }}>
+      <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 100, zIndex: 1, pointerEvents: 'none', background: 'linear-gradient(to bottom, #000, transparent)' }} />
+      <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', opacity: 0.03, backgroundImage: `url("data:image/svg+xml,%3Csvg width='80' height='80' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M40 10 C30 25, 15 30, 10 40 C15 50, 30 55, 40 70 C50 55, 65 50, 70 40 C65 30, 50 25, 40 10Z' fill='none' stroke='%23C9A84C' stroke-width='0.3'/%3E%3C/svg%3E")`, backgroundSize: '80px 80px' }} />
+      <div style={{ position: 'relative', zIndex: 2, maxWidth: 1100, margin: '0 auto', padding: '0 24px' }}>
+        <h2 style={{ color: 'var(--primary)', textAlign: 'center', marginBottom: 24, fontSize: 'clamp(1.8rem, 4vw, 3rem)' }}>Extended Experiences</h2>
+        <div style={{ maxWidth: 760, margin: '0 auto 56px', textAlign: 'center', color: 'var(--foreground)', fontSize: '1.1rem', lineHeight: 1.65 }}>
+          <p style={{ margin: '0 0 1.2em' }}>Beyond the Lodge, members get access to in-person experiences designed to deepen relationships, expand perspective, and step further into the world of working writers.</p>
+          <p style={{ margin: 0, fontStyle: 'italic', color: 'var(--primary)' }}>Offered first—or exclusively—to members.</p>
+        </div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+          {experiences.map((exp, i) =>
+          <div key={i} ref={refs[i]} className="fade-in-on-scroll exp-card" style={{ display: 'flex', flexWrap: 'wrap', border: '1px solid hsl(42 50% 54% / .12)', background: 'hsl(0 0% 0% / .3)', overflow: 'hidden', minHeight: 200, transition: 'border-color .3s' }}>
+              <div style={{ flex: '0 0 560px', alignSelf: 'stretch', minHeight: 360, position: 'relative', overflow: 'hidden', background: exp.image ? `url("${exp.image}") center/cover no-repeat` : 'linear-gradient(135deg, rgba(201,168,76,0.1), rgba(0,0,0,0.4))', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                {exp.video ?
+              <iframe
+                src={exp.video}
+                style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', border: 0 }}
+                allow="autoplay; fullscreen; picture-in-picture"
+                allowFullScreen
+                title={exp.title} /> :
+
+              exp.image ? null :
+              <span className="font-display" style={{ fontStyle: 'italic', color: 'var(--gold-dim)', fontSize: '.85rem' }}>[ image ]</span>
+              }
+              </div>
+              <div style={{ padding: 32, flex: 1, minWidth: 280 }}>
+                <h3 className="font-display" style={{ color: '#fff', fontSize: '1.5rem', marginBottom: 12 }}>{exp.title}</h3>
+                {Array.isArray(exp.desc) ? exp.desc.map((para, k) => {
+                if (typeof para === 'string') {
+                  return <p key={k} style={{ fontSize: '.92rem', color: 'var(--text-secondary)', marginBottom: k < exp.desc.length - 1 ? '1em' : 0 }}>{para}</p>;
+                }
+                return (
+                  <div key={k} style={{ marginBottom: k < exp.desc.length - 1 ? '1em' : 0 }}>
+                      {para.intro ? <p style={{ fontSize: '.92rem', color: 'var(--text-secondary)', marginBottom: '.5em' }}>{para.intro}</p> : null}
+                      <ul style={{ paddingLeft: 0, listStyle: 'none' }}>
+                        {para.bullets.map((b, bi) =>
+                      <li key={bi} style={{ fontSize: '.92rem', color: 'var(--text-secondary)', padding: '4px 0 4px 22px', position: 'relative' }}>
+                            <span style={{ position: 'absolute', left: 0, top: 5, color: 'var(--primary)', fontSize: '.7rem' }}>✦</span>
+                            {b}
+                          </li>
+                      )}
+                      </ul>
+                    </div>);
+
+              }) :
+              <p style={{ fontSize: '.92rem', color: 'var(--text-secondary)' }}>{exp.desc}</p>
+              }
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+      <style>{`.exp-card:hover{border-color:hsl(42 50% 54% / .3)!important;} @media (max-width: 720px){.exp-card{flex-direction:column!important;}.exp-card > div:first-child{flex:0 0 auto!important;width:100%!important;min-height:240px!important;}}`}</style>
+    </section>);
+
+}
+
+// DELIVERY
+function Delivery() {
+  const columns = [
+  { title: 'Initiation', items: [{ caption: 'Welcome to Hollywood Speakeasy:', body: 'Onboarding webinar, online private membership Lodge access, Sidecar AI account activation, and Accountability Table assignment' }] },
+  { title: 'Weekly', items: [
+    { caption: 'The Table:', body: 'Small group accountability and progress tracking.' },
+    { caption: 'Off The Record:', body: 'Private conversations with industry professionals (weekly or rotating cadence).' }]
+  },
+  { title: 'Monthly', items: [
+    { caption: 'Hollywood Hangs:', body: 'Informal, in-person connection in Los Angeles.' },
+    { caption: 'Allegory Magazine:', body: 'Structured insight into how screenwriting careers actually move.' }]
+  },
+  { title: 'Quarterly', items: [
+    { caption: 'Private Parties:', body: 'Curated, in-person gatherings with writers and industry professionals—hosted in a different private speakeasy each time.' }]
+  },
+  { title: 'Ongoing', items: [
+    { caption: 'Backstage Pass:', body: 'Real-time breakdowns of how Hollywood productions move through development.' },
+    { caption: 'Sidecar:', body: 'AI brainstorming tool to support your writing process.' },
+    { caption: 'Private Community:', body: 'Continuous access to conversations, relationships, shared momentum, and exclusive content.' }]
+  },
+  { title: 'Annual', items: [
+    { caption: 'Allegory Conference:', body: 'Priority access to our flagship screenwriting career accelerator.' },
+    { caption: 'Writers’ Retreats & Workshops:', body: 'First access and membership pricing, in-person experiences.' }]
+  }];
+
+  const ref = useScrollFadeIn();
+
+  return (
+    <section style={{ position: 'relative', padding: '120px 0', overflow: 'hidden', background: 'var(--amber-dark)' }}>
+      <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 100, zIndex: 1, pointerEvents: 'none', background: 'linear-gradient(to bottom, var(--olive), transparent)' }} />
+      <div style={{ position: 'relative', zIndex: 2, maxWidth: 1100, margin: '0 auto', padding: '0 24px' }}>
+        <h2 style={{ color: 'var(--primary)', textAlign: 'center', marginBottom: 24, fontSize: 'clamp(1.8rem, 4vw, 3rem)' }}>What Your Experience Looks Like</h2>
+        <p style={{ maxWidth: 760, margin: '0 auto 56px', textAlign: 'center', color: 'var(--foreground)', fontSize: '1.1rem', lineHeight: 1.65 }}>Inside Hollywood Speakeasy, the experience is designed to keep you in motion—through consistent exposure, accountability, and proximity over time.</p>
+        <div ref={ref} className="fade-in-on-scroll" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', border: '1px solid hsl(42 50% 54% / .15)', overflowX: 'auto' }}>
+          {columns.map((col, i) =>
+          <div key={i} style={{ padding: 16, minWidth: 150, borderRight: i < columns.length - 1 ? '1px solid hsl(42 50% 54% / .1)' : 'none' }}>
+              <h4 className="font-display" style={{ color: 'var(--primary)', fontSize: '.95rem', marginBottom: 16, paddingBottom: 12, borderBottom: '1px solid hsl(42 50% 54% / .2)' }}>{col.title}</h4>
+              <ul>
+                {col.items.map((it, j) =>
+              <li key={j} style={{ fontSize: '.82rem', padding: '8px 0 8px 22px', position: 'relative', borderBottom: '1px solid hsl(42 50% 54% / .12)', color: 'var(--text-secondary)' }}>
+                    <span style={{ position: 'absolute', left: 0, top: 9, color: 'var(--primary)', fontSize: '.65rem' }}>✦</span>
+                    {typeof it === 'string' ? it : <><span style={{ display: 'block', color: '#fff', fontWeight: 700, marginBottom: 4 }}>{it.caption}</span>{it.body}</>}
+                  </li>
+              )}
+              </ul>
+            </div>
+          )}
+        </div>
+      </div>
+    </section>);
+
+}
+
+// CULTURE
+function Culture() {
+  const ref = useRef(null);
+  const stanzas = [
+  { lines: ['This is *curated*.', 'Not optimized for volume\u2014optimized for alignment.'] },
+  { lines: ['You show up.', 'You take ownership.', 'You respect the room.'] },
+  { lines: ['No ego.', 'No clout chasing.', 'No passive energy.'] },
+  { lines: ['The room only works if the people inside it do.'] },
+  { italic: true, lines: ["If that's not you, this won't be a fit."] }];
+
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const words = el.querySelectorAll('.word');
+    const animate = () => {
+      const r = el.getBoundingClientRect();
+      const viewH = window.innerHeight;
+      const progress = Math.min(1, Math.max(0, (viewH - r.top) / (viewH + r.height)));
+      const visibleCount = Math.floor(progress * words.length * 1.2);
+      words.forEach((w, i) => {w.style.opacity = i < visibleCount ? '1' : '0.15';});
+    };
+    window.addEventListener('scroll', animate, { passive: true });
+    animate();
+    return () => window.removeEventListener('scroll', animate);
+  }, []);
+
+  return (
+    <section style={{ position: 'relative', padding: '140px 0', overflow: 'hidden', background: '#060606' }}>
+      <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 100, zIndex: 1, pointerEvents: 'none', background: 'linear-gradient(to bottom, var(--amber-dark), transparent)' }} />
+      <div style={{ position: 'relative', zIndex: 2, maxWidth: 800, margin: '0 auto', padding: '0 24px' }}>
+        <h2 style={{ color: 'var(--primary)', textAlign: 'center', marginBottom: 56, fontSize: 'clamp(1.8rem, 4vw, 3rem)' }}>The Culture</h2>
+        <div ref={ref} className="font-display" style={{ textAlign: 'center', lineHeight: 1.6, color: 'var(--foreground)', fontSize: 'clamp(1.4rem, 2.8vw, 2.2rem)' }}>
+          {(() => {
+            let wi = 0;
+            return stanzas.map((s, si) =>
+            <p key={si} style={{ margin: si === stanzas.length - 1 ? 0 : '0 0 1.6em', fontStyle: s.italic ? 'italic' : 'normal', color: s.italic ? 'var(--primary)' : 'inherit' }}>
+                {s.lines.map((line, li) => {
+                const words = line.split(/\s+/);
+                return (
+                  <React.Fragment key={li}>
+                      {words.map((w, wIdx) => {
+                      const idx = wi++;
+                      const emphasized = /^\*.+\*[.,!?]?$/.test(w);
+                      const display = emphasized ? w.replace(/\*/g, '') : w;
+                      return (
+                        <React.Fragment key={idx}>
+                            <span className="word" style={{ transition: 'opacity .5s', opacity: 0.15, color: emphasized ? 'var(--primary)' : 'inherit', fontStyle: emphasized ? 'italic' : 'inherit' }}>{display}</span>
+                            {wIdx < words.length - 1 ? ' ' : null}
+                          </React.Fragment>);
+
+                    })}
+                      {li < s.lines.length - 1 ? <br /> : null}
+                    </React.Fragment>);
+
+              })}
+              </p>
+            );
+          })()}
+        </div>
+      </div>
+    </section>);
+
+}
+
+// OFFER
+function Offer() {
+
+  const Tier = ({ recommended, limited, title, price, period, sub, note, features }) =>
+  <div style={{
+    border: recommended ? '1px solid var(--primary)' : '1px solid hsl(42 50% 54% / .15)',
+    padding: 40,
+    textAlign: 'center',
+    background: 'rgba(0, 0, 0, 0.85)',
+    position: 'relative',
+    transition: 'border-color .3s'
+  }}>
+      {recommended && <span style={{ position: 'absolute', top: -1, left: '50%', transform: 'translateX(-50%)', background: 'var(--primary)', color: 'var(--primary-foreground)', fontSize: '.6rem', letterSpacing: '.15em', padding: '4px 16px', fontWeight: 700 }}>RECOMMENDED</span>}
+      {limited && <span style={{ display: 'inline-block', border: '1px solid var(--gold-dim)', color: 'var(--primary)', fontSize: '.65rem', letterSpacing: '.12em', textTransform: 'uppercase', padding: '4px 12px', marginBottom: 16 }}>{limited}</span>}
+      <h3 className="font-display" style={{ color: 'var(--primary)', fontSize: '1.25rem', marginBottom: 8 }}>{title}</h3>
+      {sub && <p style={{ fontSize: '.85rem', marginBottom: 12, color: 'var(--text-secondary)' }}>{sub}</p>}
+      <div className="font-display" style={{ fontSize: '2.4rem', color: 'var(--foreground)', marginTop: 16, marginBottom: 4 }}>
+        {price}<span style={{ fontSize: '.875rem', color: 'var(--muted-foreground)' }}>{period}</span>
+      </div>
+      {note && <p style={{ fontSize: '.75rem', color: 'var(--muted-foreground)', fontStyle: 'italic', margin: '4px 0 0' }}>{note}</p>}
+      <ul style={{ textAlign: 'left', margin: '20px auto', maxWidth: 250 }}>
+        {features.map((f, i) =>
+      <li key={i} style={{ fontSize: '.88rem', padding: '6px 0 6px 20px', position: 'relative', color: 'var(--text-secondary)' }}>
+            <span style={{ position: 'absolute', left: 0, color: 'var(--gold-dim)' }}>✓</span>
+            {f}
+          </li>
+      )}
+      </ul>
+    </div>;
+
+
+  return (
+    <section id="offer" style={{ position: 'relative', padding: '120px 0', overflow: 'hidden', background: 'var(--background)' }}>
+      <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 100, zIndex: 1, pointerEvents: 'none', background: 'linear-gradient(to bottom, #060606, transparent)' }} />
+      <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', opacity: 0.35, backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 0L60 30L30 60L0 30Z' fill='none' stroke='%23C9A84C' stroke-width='0.5'/%3E%3Cpath d='M30 10L50 30L30 50L10 30Z' fill='none' stroke='%23C9A84C' stroke-width='0.3'/%3E%3C/svg%3E")`, backgroundSize: '60px 60px' }} />
+      <div style={{ position: 'relative', zIndex: 2, maxWidth: 1100, margin: '0 auto', padding: '0 24px' }}>
+        <h2 style={{ color: 'var(--primary)', textAlign: 'center', marginBottom: 24, fontSize: 'clamp(1.8rem, 4vw, 3rem)' }}>Membership Acceptance</h2>
+        <div style={{ maxWidth: 720, margin: '0 auto 64px', textAlign: 'center', color: 'var(--text-secondary)', fontSize: '1.05rem', lineHeight: 1.7 }}>
+          <p style={{ margin: '0 0 1em' }}>Hollywood Speakeasy is a private, application-based community.</p>
+          <p style={{ margin: 0 }}>We review every application to maintain the quality of the room.</p>
+        </div>
+
+        <div style={{ maxWidth: 760, margin: '0 auto 72px', padding: '40px 32px', border: '1px solid hsl(42 50% 54% / .15)', background: 'rgba(0, 0, 0, 0.85)' }}>
+          <h3 className="font-display" style={{ color: 'var(--primary)', textAlign: 'center', fontSize: '1.5rem', margin: '0 0 24px', letterSpacing: '.04em' }}>If Accepted</h3>
+          <p style={{ textAlign: 'center', color: 'var(--foreground)', fontWeight: 700, fontSize: '1.15rem', margin: '0 0 24px' }}>One-time $144 Acceptance Fee</p>
+          <div style={{ color: 'var(--text-secondary)', fontSize: '1rem', lineHeight: 1.7, textAlign: 'center' }}>
+            <p style={{ margin: '0 0 1em' }}>This is not a subscription you casually try. It's a room you enter intentionally.</p>
+            <p style={{ margin: '0 0 1em' }}>The Acceptance Fee reflects placement into the room—including your initial Table assignment, onboarding, and integration into the community.</p>
+            <p style={{ margin: 0 }}>It also ensures that the people inside are committed to participating—not just observing.</p>
+          </div>
+
+          <div style={{ height: 1, background: 'hsl(42 50% 54% / .2)', margin: '40px 0' }} />
+
+          <h3 className="font-display" style={{ color: 'var(--primary)', textAlign: 'center', fontSize: '1.5rem', margin: '0 0 28px', letterSpacing: '.04em' }}>Charter Membership <span style={{ opacity: .7 }}>— Limited to 100</span></h3>
+          <div style={{ color: 'var(--text-secondary)', fontSize: '1rem', lineHeight: 1.7, textAlign: 'center' }}>
+            <p style={{ margin: '0 0 1em' }}>Up to 100 accepted members will be invited in as Charter Members.</p>
+            <p style={{ margin: '0 0 1.5em' }}>This group establishes the culture, standards, and tone of the room.</p>
+            <p style={{ color: 'var(--foreground)', fontWeight: 700, margin: '0 0 16px' }}>Charter Members receive:</p>
+            <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 1.5em', textAlign: 'left' }}>
+              {['Reduced monthly rate (locked in)', 'Reduced Acceptance Fee', 'Priority placement inside Tables', 'Early access to new experiences and formats'].map((f, i) =>
+              <li key={i} style={{ padding: '12px 0 12px 32px', position: 'relative', fontSize: '1.05rem', color: 'var(--foreground)', borderBottom: '1px solid hsl(42 50% 54% / .35)' }}>
+                  <span style={{ position: 'absolute', left: 0, color: 'var(--primary)', fontSize: '.7rem', top: 16 }}>{'\u2726'}</span>
+                  {f}
+                </li>
+              )}
+            </ul>
+            <p style={{ margin: 0, fontStyle: 'italic', color: 'var(--primary)' }}>This is not a public offer. It's extended selectively based on application and timing.</p>
+          </div>
+        </div>
+
+        <h2 style={{ color: 'var(--primary)', textAlign: 'center', marginBottom: 16, fontSize: 'clamp(1.8rem, 4vw, 3rem)' }}>The Offer</h2>
+        <p style={{ textAlign: 'center', fontSize: '.95rem', marginBottom: 40, color: 'var(--text-secondary)' }}>Choose the membership structure that works for you.</p>
+
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 24, marginBottom: 48 }}>
+          <Tier
+            limited="Limited — 100 Spots"
+            title="Charter Member (Monthly)"
+            sub="Founding member status. Locked-in rate for life. Once these 100 spots fill, this tier closes permanently."
+            price="$44"
+            period="/mo"
+            note="Regular membership will be $88/mo once Charter closes."
+            features={['Everything included', 'Charter badge & recognition', 'Locked-in founding rate', 'Priority event access', 'Early Sidecar AI features']} />
+
+          <Tier
+            recommended
+            limited="Limited — 100 Spots"
+            title="Charter Member (Annual)"
+            sub={<>Founding member status. Locked-in rate for life. Once these 100 spots fill, this tier closes permanently. <strong style={{ color: 'var(--primary)', fontWeight: 700 }}>TWO MONTHS FREE.</strong></>}
+            price="$440"
+            period="/yr"
+            note="Regular membership will be $880/yr once Charter closes."
+            features={['Everything included', 'Charter badge & recognition', 'Locked-in founding rate', 'Priority event access', 'Early Sidecar AI features']} />
+          
+        </div>
+        <p style={{ textAlign: 'center', fontSize: '.78rem', color: 'var(--muted-foreground)', marginBottom: 32, marginTop: -24 }}>+ $144 one-time acceptance fee</p>
+
+        <div style={{ textAlign: 'center' }}>
+          <a href="#" style={{
+            display: 'inline-block',
+            padding: '18px 52px',
+            fontSize: '.95rem',
+            fontWeight: 700,
+            textTransform: 'uppercase',
+            letterSpacing: '.12em',
+            color: '#fff',
+            border: '1px solid rgba(253, 135, 0, 0.55)',
+            position: 'relative',
+            transition: 'all .4s',
+            background: 'linear-gradient(135deg, #fd8700, #b35d00)',
+            textShadow: '0 1px 3px rgba(0,0,0,0.6), 0 0 8px rgba(0,0,0,0.3)',
+            boxShadow: 'inset 0 1px 2px rgba(255,210,150,0.45), inset 0 -1px 2px rgba(90,40,0,0.4), 0 2px 12px rgba(253,135,0,0.25)'
+          }}>ACTIVATE YOUR MEMBERSHIP</a>
+        </div>
+        <p style={{ textAlign: 'center', fontSize: '.82rem', color: 'var(--muted-foreground)', fontStyle: 'italic', marginTop: 24 }}>Applications reviewed within 24–72 hours. We do not accept every applicant.</p>
+      </div>
+      <style>{`
+        .cta-primary:hover{transform:translateY(-2px);box-shadow:0 0 40px rgba(201,168,76,0.3);}
+        .cta-secondary:hover{transform:translateY(-2px);background:hsl(42 50% 54% / .1);}
+      `}</style>
+    </section>);
+
+}
+
+// FAQ + FOOTER
+function FaqFooter() {
+  const faqs = [
+  { q: 'What makes Hollywood Speakeasy different from other screenwriting communities?', a: 'Most communities are built for volume. We\u2019re built for alignment. Every member is vetted. Every interaction is designed to create real proximity to working industry professionals—not just content about the industry.' },
+  { q: 'Do I need to live in Los Angeles?', a: 'No. While our in-person events are primarily LA-based, the core of the membership—weekly sessions, The Table, The Lodge, Sidecar AI, and our digital programming—is fully accessible from anywhere in the world.' },
+  { q: 'What is the acceptance fee?', a: 'The $144 one-time acceptance fee covers your onboarding, profile setup, Sidecar AI activation, and initial integration into the community. It\u2019s charged once, upon acceptance—not upon application.' },
+  { q: 'What does the application process look like?', a: 'You\u2019ll complete a brief application sharing your background, goals, and what you\u2019d bring to the community. Applications are reviewed within 24–72 hours. We look for alignment, ambition, and generosity of spirit—not credits.' },
+  { q: 'Can I cancel my membership?', a: 'Monthly members can cancel anytime. Annual members commit to a 12-month term. In both cases, the acceptance fee is non-refundable—it reflects the investment we make in onboarding each new member.' },
+  { q: 'What is Sidecar AI?', a: 'Sidecar is our proprietary, members-only AI co-writing tool. It helps you brainstorm concepts, structure narratives, develop characters, and refine scripts. Built specifically for screenwriters, by screenwriters.' },
+  { q: 'What are Charter Member spots?', a: 'Charter Members are our first 100 founding members. They receive a permanent founding-rate lock, Charter badge, and priority access to all events and features. Once filled, this tier closes permanently.' }];
+
+  const [openIndex, setOpenIndex] = useState(null);
+
+  return (
+    <section style={{ position: 'relative', padding: '120px 0 64px', overflow: 'hidden', background: 'var(--background)' }}>
+      <div style={{ position: 'relative', zIndex: 2, maxWidth: 1100, margin: '0 auto', padding: '0 24px' }}>
+        <h2 style={{ color: 'var(--primary)', textAlign: 'center', marginBottom: 48, fontSize: 'clamp(1.8rem, 4vw, 3rem)' }}>Frequently Asked Questions</h2>
+        <div style={{ maxWidth: 700, margin: '0 auto 80px' }}>
+          {faqs.map((faq, i) => {
+            const isOpen = openIndex === i;
+            return (
+              <div key={i} style={{ borderBottom: '1px solid hsl(42 50% 54% / .1)' }}>
+                <button onClick={() => setOpenIndex(isOpen ? null : i)} className="font-display" style={{
+                  width: '100%', background: 'transparent', border: 'none', color: 'var(--foreground)',
+                  fontSize: '1.05rem', textAlign: 'left', padding: '20px 0', cursor: 'pointer',
+                  display: 'flex', justifyContent: 'space-between', alignItems: 'center'
+                }}>
+                  <span style={{ flex: 1, paddingRight: 16 }}>{faq.q}</span>
+                  <span style={{ color: 'var(--gold-dim)', fontSize: 20, transition: 'transform .3s', transform: isOpen ? 'rotate(45deg)' : 'rotate(0)', flexShrink: 0, fontWeight: "700" }}>+</span>
+                </button>
+                <div style={{ overflow: 'hidden', transition: 'max-height .4s', maxHeight: isOpen ? 300 : 0 }}>
+                  <div style={{ paddingBottom: 20, fontSize: '.92rem', lineHeight: 1.7, color: 'var(--text-secondary)' }}>{faq.a}</div>
+                </div>
+              </div>);
+
+          })}
+        </div>
+
+        <div style={{ textAlign: 'center', paddingTop: 64, borderTop: '1px solid hsl(42 50% 54% / .1)' }}>
+          <div style={{ marginBottom: 16 }}>
+            <img src="assets/hollywood-speakeasy-logo.png" alt="Hollywood Speakeasy" style={{ width: 180, height: 'auto', opacity: 1, margin: '0 auto' }} />
+          </div>
+          <p style={{ fontSize: '.75rem', color: 'var(--muted-foreground)' }}>© 2026 Hollywood Speakeasy. All rights reserved. Private membership community.</p>
+        </div>
+      </div>
+    </section>);
+
+}
+
+function App() {
+  return (
+    <main>
+      <Hero />
+      <Ticker />
+      <Opening />
+      <WhoWhy />
+      <WhatChanges />
+      <HowItWorks />
+      <Included />
+      <Experiences />
+      <Delivery />
+      <Culture />
+      <Offer />
+      <FaqFooter />
+    </main>);
+
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

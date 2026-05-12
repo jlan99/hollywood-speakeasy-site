@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Hollywood Speakeasy — Mobile Preview</title>
+<style>
+  html, body {
+    margin: 0; padding: 0;
+    background: #1a1a1a;
+    font-family: -apple-system, system-ui, sans-serif;
+    color: #e7e1d4;
+    min-height: 100vh;
+  }
+  .page {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 48px 24px 64px;
+    gap: 24px;
+  }
+  h1 {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-weight: 400;
+    font-style: italic;
+    color: #C9A84C;
+    margin: 0;
+    font-size: 1.6rem;
+    letter-spacing: .04em;
+  }
+  .subtitle {
+    color: #8a8576;
+    font-size: .85rem;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    margin: 0 0 8px;
+  }
+  .device-wrap {
+    transform-origin: top center;
+  }
+  iframe.phone-content {
+    border: 0;
+    width: 100%;
+    height: 100%;
+    background: #060606;
+  }
+  .toolbar {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(201,168,76,0.2);
+    border-radius: 999px;
+    padding: 8px 16px;
+    font-size: .8rem;
+  }
+  .toolbar button {
+    background: transparent;
+    border: 1px solid rgba(201,168,76,0.25);
+    color: #C9A84C;
+    font: inherit;
+    padding: 6px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    font-size: .7rem;
+  }
+  .toolbar button.active {
+    background: #C9A84C;
+    color: #1a1a1a;
+    border-color: #C9A84C;
+  }
+  .note {
+    max-width: 480px;
+    text-align: center;
+    font-size: .82rem;
+    color: #8a8576;
+    line-height: 1.6;
+  }
+</style>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script type="text/babel" src="ios-frame.jsx"></script>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    function App() {
+      const [device, setDevice] = useState('iphone'); // iphone | small | tablet
+      const sizes = {
+        iphone: { w: 402, h: 874, label: 'iPhone 15 Pro · 402×874' },
+        small: { w: 360, h: 780, label: 'Small Android · 360×780' },
+        tablet: { w: 768, h: 1024, label: 'Tablet · 768×1024' },
+      };
+      const cur = sizes[device];
+
+      return (
+        <div className="page">
+          <p className="subtitle">Mobile Preview</p>
+          <h1>Hollywood Speakeasy</h1>
+          <div className="toolbar">
+            {Object.entries(sizes).map(([k, v]) =>
+              <button key={k} className={device === k ? 'active' : ''} onClick={() => setDevice(k)}>
+                {k === 'iphone' ? 'iPhone' : k === 'small' ? 'Small' : 'Tablet'}
+              </button>
+            )}
+            <span style={{ color: '#8a8576', fontSize: '.7rem', letterSpacing: '.1em' }}>{cur.label}</span>
+          </div>
+
+          <div className="device-wrap">
+            <IOSDevice key={device} width={cur.w} height={cur.h} dark={true}>
+              <iframe
+                className="phone-content"
+                src="Hollywood Speakeasy.html"
+                title="Hollywood Speakeasy mobile preview"
+                style={{ display: 'block', width: '100%', height: '100%' }}
+              />
+            </IOSDevice>
+          </div>
+
+          <p className="note">
+            This embeds the live site at phone width. The current page wasn't built with mobile breakpoints yet — expect some elements (multi-column grids, side-by-side Tier cards) to overflow or stack awkwardly. Tell me what's worth fixing and I'll add proper responsive rules.
+          </p>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>
